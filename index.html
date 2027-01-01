@@ -57,7 +57,7 @@ nav{position:fixed;z-index:3;right:var(--r);top:var(--t);display:flex;gap:6px;po
 #over.show{display:grid}
 #over section{display:none;margin:auto;width:min(100%,460px);background:var(--cream);border-radius:24px;padding:24px;gap:14px;justify-items:center;text-align:center}
 #over section.on{display:grid}
-#over[data-s=title]{background:none;align-items:end;padding:0}
+#over[data-s=title]{background:none;align-items:start;padding:0}
 #over section[data-s=title]{width:100%;max-width:none;border-radius:28px 28px 0 0;margin:auto 0 0;background:var(--sun);padding:22px max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom));align-content:center}
 [data-s=title] .col{max-width:400px}
 .field{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;font-weight:600}
@@ -1308,7 +1308,7 @@ function render(S, o) {
 
   // Bóng đổ chỉ vẽ lại khi có gì đổi trong tầm nhìn, và không quá 30 lần một giây
   S.pl.forEach((p, i) => { key += adults[i].visible ? '|' + Math.round(p.x / 2) + ',' + Math.round(p.y / 2) + ',' + (p.act || p.item) : '|'; }); key += babyOn ? '|' + Math.round(b.x / 2) + ',' + Math.round(b.y / 2) + b.at + b.held : ''; key += S.mess.length;
-  const fresh = key !== seenKey, alive = babyOn || mobile.visible || duck.visible || adults.some(g => g && g.visible); if (fresh ? t - shadowT > .03 || t < shadowT || key.slice(0, pieces.length) !== seenKey.slice(0, pieces.length) : alive && t - shadowT > .1) { gl.shadowMap.needsUpdate = true; shadowT = t; seenKey = key; }
+  const fresh = key !== seenKey, alive = babyOn || S.mess.length || mobile.visible || duck.visible || adults.some(g => g && g.visible); if (fresh ? t - shadowT > .03 || t < shadowT || key.slice(0, pieces.length) !== seenKey.slice(0, pieces.length) : alive && t - shadowT > .1) { gl.shadowMap.needsUpdate = true; shadowT = t; seenKey = key; }
 
   gl.setScissorTest(false); gl.clear(); gl.setScissorTest(true);
   for (const v of o.views) {
@@ -1560,7 +1560,7 @@ function packet(type, head, body = new Uint8Array(0)) {
   const o = new Uint8Array(1 + len.length + head.length + body.length); o[0] = type; o.set(len, 1); o.set(head, 1 + len.length); o.set(body, 1 + len.length + head.length); return o;
 }
 function hub(url, topic, on) { // on(bytes) khi có tin; tự nối lại khi rớt
-  let ws, beat, dead = false; const h = { up: false, pub: (t, b) => { if (h.up && ws.bufferedAmount < 65536) ws.send(packet(0x30, str(t), b)); }, close: () => { dead = true; h.up = false; clearInterval(beat); ws.close(); } };
+  let ws, beat, dead = false, rest = 2000; const h = { up: false, pub: (t, b) => { if (h.up && ws.bufferedAmount < 65536) ws.send(packet(0x30, str(t), b)); }, close: () => { dead = true; h.up = false; clearInterval(beat); ws && ws.close(); } };
   (function open() {
     try { ws = new WebSocket(url, 'mqtt'); } catch { return; } ws.binaryType = 'arraybuffer'; let buf = new Uint8Array(0);
     ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('nb' + Math.random().toString(36).slice(2, 14))]));
@@ -1570,11 +1570,11 @@ function hub(url, topic, on) { // on(bytes) khi có tin; tự nối lại khi r�
         let n = 0, i = 1, s = 0, c; do { if (i >= buf.length) return; c = buf[i++]; n |= (c & 127) << s; s += 7; } while (c & 128 && s < 28);
         if (buf.length < i + n) return; const k = buf[0] >> 4, b = buf.slice(i, i + n); buf = buf.slice(i + n);
         if (k === 2) { if (b[1]) return ws.close(); ws.send(packet(0x82, [0, 1, ...str(topic), 0])); }
-        if (k === 9) { h.up = true; h.ready && h.ready(); clearInterval(beat); beat = setInterval(() => ws.readyState === 1 && ws.send(packet(0xc0, [])), 25000); }
+        if (k === 9) { h.up = true; rest = 2000; h.ready && h.ready(); clearInterval(beat); beat = setInterval(() => ws.readyState === 1 && ws.send(packet(0xc0, [])), 25000); }
         if (k === 3) { const t = b[0] << 8 | b[1]; on(b.slice(2 + t), h); }
       }
     };
-    ws.onclose = () => { h.up = false; clearInterval(beat); if (!dead) setTimeout(() => dead || open(), 2500); };
+    ws.onclose = () => { h.up = false; clearInterval(beat); if (!dead) setTimeout(() => dead || open(), rest); rest = Math.min(rest * 2, 60000); };
   })();
   return h;
 }
@@ -1584,22 +1584,25 @@ async function lockbox(code) {
   const base = await crypto.subtle.importKey('raw', utf.encode('nuoi-be:' + code), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf.encode('nuoi-be-cung-nhau'), iterations: 150000 }, base, 384));
   const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), pipe = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
-  return { topic: 'nuoibe/' + [...bits.slice(32)].map(x => x.toString(16).padStart(2, '0')).join(''),
-    seal: async o => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await pipe(utf.encode(JSON.stringify(o)), new CompressionStream('deflate-raw')))), r = new Uint8Array(12 + c.length); r.set(iv); r.set(c, 12); return r; },
-    open: async b => JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))), new DecompressionStream('deflate-raw')))) };
+  const zip = o => pipe(utf.encode(JSON.stringify(o)), new CompressionStream('deflate-raw')), unzip = async b => JSON.parse(new TextDecoder().decode(await pipe(b, new DecompressionStream('deflate-raw'))));
+  return { zip, unzip, topic: 'nuoibe/' + [...bits.slice(32)].map(x => x.toString(16).padStart(2, '0')).join(''),
+    seal: async o => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await zip(o))), r = new Uint8Array(12 + c.length); r.set(iv); r.set(c, 12); return r; },
+    open: async b => unzip(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))) };
 }
 
 async function viaHub(code, on, role) {
   if (!root.crypto?.subtle || !root.CompressionStream) throw Error('none');
   const box = await lockbox(code), me = Math.random().toString(36).slice(2, 12), host = role === 'host', mine = box.topic + (host ? '/h' : '/g'), theirs = box.topic + (host ? '/g' : '/h');
-  let peer = null, heard = 0, lastQ = 0, n = 0, sig = 0, pc = null, ch = null, offer = null, answer = null, best = null, sentAt = 0, closed = false; const seen = new Set();
+  let peer = null, heard = 0, lastQ = 0, n = 0, sig = 0, pc = null, ch = null, offer = null, answer = null, best = null, sentAt = 0, closed = false, directAt = -9e9, calledAt = 0, calls = 0; const seen = new Set();
   const say = async (o, one) => { const b = await box.seal({ ...o, f: me, m: ++sig }); if (!closed) for (const h of one ? [one] : hubs) h.pub(theirs, b); };
   const data = (q, d) => { heard = performance.now(); if (q > lastQ) { lastQ = q; on(d, peer); } };
-  const drop = () => { if (pc) { pc.onicegatheringstatechange = null; pc.close(); } pc = ch = null; };
-  const wire = c => { c.onopen = () => { ch = c; }; c.onclose = () => { if (ch === c) ch = null; }; c.onmessage = e => { try { const m = JSON.parse(e.data); data(m.q, m.d); } catch {} }; };
+  const drop = () => { if (pc) { pc.onicegatheringstatechange = pc.onconnectionstatechange = null; pc.close(); } pc = ch = null; };
+  const watch = p => { p.onconnectionstatechange = () => { if (p === pc && p.connectionState === 'failed') ch = null; }; };
+  // Máy kia còn bản cũ thì gửi chữ và không đọc được gói nén: không tính là đường thẳng, để vẫn gửi thêm qua trạm
+  const wire = c => { c.binaryType = 'arraybuffer'; c.onopen = () => { ch = c; }; c.onclose = () => { if (ch === c) ch = null; }; c.onmessage = async e => { const old = typeof e.data === 'string'; let m; try { m = old ? JSON.parse(e.data) : await box.unzip(new Uint8Array(e.data)); } catch { return; } if (closed || ch !== c) return; if (!old) directAt = performance.now(); data(m.q, m.d); }; };
   const gather = async () => { await pc.setLocalDescription(); const p = pc; await new Promise(r => { const t = setTimeout(r, 2500); p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); r(); } }; p.onicegatheringstatechange(); }); return p.localDescription.sdp; };
   const call = async () => { // chủ phòng gọi; nhắc lại tới khi khách trả lời
-    drop(); offer = answer = null; if (!root.RTCPeerConnection) return; const to = peer, p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); wire(pc.createDataChannel('be', { ordered: false, maxRetransmits: 0 }));
+    calledAt = performance.now(); calls++; drop(); offer = answer = null; if (!root.RTCPeerConnection) return; const to = peer, p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); watch(pc); wire(pc.createDataChannel('be', { ordered: false, maxRetransmits: 0 }));
     const s = await gather(); if (pc === p && peer === to) { offer = { k: 'offer', to, s }; say(offer); }
   };
   const heardMsg = async (b, h) => {
@@ -1608,16 +1611,16 @@ async function viaHub(code, on, role) {
     const id = m.f + m.m; if (seen.has(id)) return; seen.add(id); if (seen.size > 400) seen.delete(seen.values().next().value); best = h;
     if (m.k === 'bye') { if (m.f === peer) { drop(); on(null, peer); if (host) peer = null; } return; }
     if (host && m.k === 'hi') {
-      if (m.f === peer) { heard = performance.now(); if (offer && !answer) say(offer); return; }
+      if (m.f === peer) { heard = performance.now(); if (offer && !answer) say(offer); else if (!ch && calls < 6 && performance.now() - calledAt > 15000) call().catch(() => {}); return; } // đổi mạng giữa ván: thử nối thẳng lại
       if (peer && performance.now() - heard < 4000) return say({ k: 'full', to: m.f });
-      peer = m.f; lastQ = 0; heard = performance.now(); say({ k: 'ok', to: peer }); call().catch(() => {});
+      peer = m.f; lastQ = calls = 0; heard = performance.now(); say({ k: 'ok', to: peer }); call().catch(() => {});
     }
     if (host && m.k === 'answer' && m.f === peer && pc && !answer) { answer = m.s; pc.setRemoteDescription({ type: 'answer', sdp: m.s }).catch(() => {}); }
     if (!host && m.k === 'full' && !peer) on({ r: 'h', full: 1 }, m.f);
     if (!host && (m.k === 'ok' || m.k === 'offer') && m.f !== peer) { drop(); offer = answer = null; peer = m.f; lastQ = 0; }
     if (!host && m.k === 'offer') {
       if (m.s === offer) { if (answer) say(answer); return; } offer = m.s; drop(); if (!root.RTCPeerConnection) return;
-      const p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); pc.ondatachannel = e => wire(e.channel);
+      const p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); watch(pc); pc.ondatachannel = e => wire(e.channel);
       try { await pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await gather(); if (pc === p) { answer = { k: 'answer', to: peer, s }; say(answer); } } catch {}
     }
   };
@@ -1627,9 +1630,11 @@ async function viaHub(code, on, role) {
   // Khách gõ cửa tới khi có chủ phòng, và tiếp tục khi chủ phòng im lặng, để vào lại được sau khi rớt mạng
   const knock = () => { if (!host && (!peer || !ch || performance.now() - heard > 3000)) say({ k: 'hi' }).catch(() => {}); }, tick = setInterval(knock, 1500);
   if (!up) { close(); throw Error('none'); } knock();
-  return { get way() { return ch ? 'thẳng' : peer ? 'trạm' : ''; }, close, send: d => {
+  return { get way() { return ch && performance.now() - directAt < 500 ? 'thẳng' : peer ? 'trạm' : ''; }, close, send: d => {
     if (!peer) return; const q = ++n;
-    if (ch && ch.readyState === 'open') { if (ch.bufferedAmount < 65536) ch.send(JSON.stringify({ q, d })); if (performance.now() - heard < 2000) return; }
+    // Kênh thẳng có thể chết mà vài chục giây sau mới báo: không nghe gì từ nó trong nửa giây thì gửi thêm qua trạm
+    if (ch && ch.readyState === 'open') { const c = ch; if (c.bufferedAmount < 65536) box.zip({ q, d }).then(b => c.readyState === 'open' && c.send(b)).catch(() => {}); // nén để mỗi gói vừa một lượt truyền, rớt mạng ít mất hơn
+      if (performance.now() - directAt < 500) return; }
     if (performance.now() - sentAt < 95) return; sentAt = performance.now(); say({ k: 'd', to: peer, q, d }, best && best.up ? best : hubs.find(h => h.up) || hubs[0]).catch(() => {});
   } };
 }
@@ -1909,9 +1914,16 @@ function onNet(d, from) {
     net.peer = from; net.seen = performance.now();
     if (d.g && d.g !== net.id) { net.full = (net.full | 0) + 1; if (net.full > 20 && scr === 'lobby') { leave(); setScr('setup'); alertLine('Phòng này đã đủ hai người.'); } return; }
     net.full = 0;
-    if (d.S && d.S.v === 1 && Array.isArray(d.S.pl)) { recv(d.S); paused = !!d.pz; if (mode !== 'guest') { begin('guest', d.S); } }
+    if (d.S && d.S.v === 1 && Array.isArray(d.S.pl)) { if (!sound(d.S)) return; recv(d.S); paused = !!d.pz; if (mode !== 'guest') { begin('guest', d.S); } }
     else if (scr === 'lobby') $('lobMsg').textContent = 'Đã vào phòng. Đợi ' + clean(d.nm, 'người kia') + ' bắt đầu.';
   }
+}
+/* Dữ liệu từ máy kia có thể bị sửa: chỉ nhận đúng kiểu, để không có gì lạ lọt vào trang */
+function sound(N) {
+  const nums = o => { for (const k in o) if (typeof o[k] !== 'object') o[k] = +o[k] || 0; return o; };
+  if (!Sim.STAGES[N.stage] || !N.baby || !N.need || N.pl.length !== 2 || ![N.mis, N.ev, N.mess, N.by, N.names].every(Array.isArray)) return false;
+  N.mis = N.mis.filter(m => Object.hasOwn(Sim.M, m.t)); N.mis.forEach(m => { m.id |= 0; m.left = +m.left || 0; m.max = +m.max || 1; }); nums(N.by); nums(N.need); nums(N.traits);
+  for (const k of ['hp', 'grow', 'time', 'done', 'missed', 'match', 'evn']) N[k] = +N[k] || 0; N.pl.forEach(p => { p.look = (p.look | 0) & 3; }); N.cause = String(N.cause || ''); return true;
 }
 function recv(N) { // nhận trạng thái từ chủ phòng, giữ vị trí đang vẽ để chuyển động mượt
   if (mode !== 'guest') return;
@@ -1928,7 +1940,7 @@ function netTick(dt) {
   if (net.go) { net.lost = performance.now() - net.seen > 5000; if (net.lost) $('lostMsg').textContent = 'Đang đợi ' + S.names[net.role === 'host' ? 1 : 0] + ' quay lại' + (net.role === 'host' ? ' (mã phòng ' + net.code + ')' : '') + '. Ván chơi được giữ nguyên.'; }
 }
 function lobPics(l) { setHTML($('lobPics'), l.map((q, i) => `<div style="--c:${Art.PC[i]}">${q ? `<img alt="" src="${World.avatar(q[1])}"><strong>${esc(q[0])}</strong>` : '<b>?</b><strong>Đang đợi</strong>'}</div>`).join('')); }
-function leave() { net.link?.close(); Object.assign(net, { link: null, peer: null, gid: '', go: false, lost: false, hpz: null, full: 0 }); }
+function leave() { net.link?.close(); idle?.(); idle = null; Object.assign(net, { link: null, peer: null, gid: '', go: false, lost: false, hpz: null, full: 0 }); }
 const WHY = { guest: 'Claude không cho người mở bằng link công khai vào phòng. Nhờ chủ game bấm Share, mời đúng email tài khoản Claude của bạn, rồi bạn đăng nhập và mở lại link. Trong lúc đợi, bạn vẫn chơi với máy được.',
   slow: 'Chưa nối được, có thể do mạng chậm. Rời phòng rồi thử lại.', none: 'Chưa tới được trạm nối phòng. Kiểm tra mạng, tắt chặn quảng cáo hoặc VPN cho trang này, rồi thử lại.' };
 async function enter(role, code) {
@@ -1937,7 +1949,7 @@ async function enter(role, code) {
   let l = null, why = ''; try { l = await Net.open(code, (d, p) => { if (net.try === my) onNet(d, p); }, role); } catch (e) { why = e.message; }
   if (net.try !== my || scr !== 'lobby') { l?.close(); return; }
   if (!l) { $('lobMsg').textContent = WHY[why] || WHY.slow; return; }
-  net.link = l; $('invite').hidden = role !== 'host'; if (role === 'host') try { location.hash = 'phong-' + code; } catch {}
+  net.link = l; if (document.hidden) away(true); $('invite').hidden = role !== 'host'; if (role === 'host') try { location.hash = 'phong-' + code; } catch {}
   if (!net.peer) $('lobMsg').textContent = role === 'host' ? 'Gửi lời mời cho người ấy rồi đợi ở đây. Người ấy mở link là tới thẳng phòng này.' : 'Đang tìm phòng ' + code + '…';
   if (role === 'guest') setTimeout(() => { if (net.try === my && scr === 'lobby' && !net.peer) $('lobMsg').textContent = 'Chưa thấy phòng ' + code + '. Kiểm tra lại mã, và người kia vẫn đang mở phòng.'; }, 7000);
 }
@@ -2063,7 +2075,15 @@ function tune(dt) {
     if (drops % 2 === 0) firstM = m; drops++; if (raised) { raised = false; ceil = quality / 1.12; quality = ceil; } else quality = Math.max(.45, quality * (m > .04 ? .72 : .86)); good = 0; refit = true;
   } else if (m < .0185 && quality < ceil && ++good > 12) { quality = Math.min(ceil, quality * 1.12); raised = true; good = drops = 0; refit = true; } else if (m < .0185) { drops = 0; if (good > 6) raised = false; }
 }
-document.addEventListener('visibilitychange', () => { Sound.rest(document.hidden); if (document.hidden && (mode === 'solo' || mode === 'local') && !scr && S.phase !== 'dead' && S.phase !== 'win') { paused = true; } });
+/* Trình duyệt ngừng vẽ khi người chơi sang tab khác, ví dụ để gửi mã phòng. Một nhịp riêng vẫn báo cho máy kia biết mình còn đó.
+   Nhịp chạy trong Worker vì đồng hồ thường ở tab ẩn bị làm chậm. */
+let idle = null;
+function away(on) {
+  if (on && mode === 'guest' && !paused && !scr && S.phase !== 'dead' && S.phase !== 'win') { net.pz++; paused = true; }
+  if (!on) { idle?.(); idle = null; return; } if (idle) return; const beat = () => { net.t = 0; netTick(0); };
+  try { const u = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),700)'])), w = new Worker(u); w.onmessage = beat; idle = () => { w.terminate(); URL.revokeObjectURL(u); }; } catch { const t = setInterval(beat, 1000); idle = () => clearInterval(t); }
+}
+document.addEventListener('visibilitychange', () => { Sound.rest(document.hidden); if (net.link) away(document.hidden); if (document.hidden && mode !== 'title' && mode !== 'guest' && !scr && S.phase !== 'dead' && S.phase !== 'win') { paused = true; } });
 
 // Trang được cập nhật khi đang mở: giữ lại ván đang chơi (trừ chơi online)
 window.claude?.hot?.snapshot?.(() => mode === 'solo' || mode === 'local' ? { m: mode, S } : {});
