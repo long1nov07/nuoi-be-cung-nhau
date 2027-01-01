@@ -1906,7 +1906,8 @@ function onNet(d, from) {
     const fresh = net.peer !== from; net.peer = from; net.gid = String(d.id); net.seen = performance.now(); const i = d.i || {};
     net.in = { x: num(i.x), y: num(i.y), a: !!i.a, d: i.d | 0, t: i.t | 0, c: i.c | 0, f: Number.isFinite(i.f) ? i.f : 0 }; net.nm = clean(d.nm, 'Mẹ'); net.lk = (d.lk | 0) & 3;
     if (fresh && net.go) { S.pl[1].ld = null; S.pl[1].lt = null; net.hpz = null; }
-    if (net.hpz !== null && d.pz !== net.hpz) paused = !paused; net.hpz = d.pz;
+    if (net.hpz === null) { if (net.byG) paused = net.byG = false; } // khách vào lại: bỏ lệnh dừng khách để lại lúc đóng trang
+    else if (d.pz !== net.hpz) { paused = !paused; net.byG = paused; } net.hpz = d.pz;
     if (scr === 'lobby') { if ($('lobStart').hidden) Sound.play('join'); $('lobMsg').textContent = net.nm + ' đã vào phòng. Mỗi người sẽ thấy căn nhà từ mắt của mình.'; $('lobStart').hidden = false; $('invite').hidden = true; lobPics([[prefs.names[0], prefs.looks[0]], [net.nm, net.lk]]); }
   }
   if (net.role === 'guest' && d.r === 'h') {
@@ -1940,7 +1941,7 @@ function netTick(dt) {
   if (net.go) { net.lost = performance.now() - net.seen > 5000; if (net.lost) $('lostMsg').textContent = 'Đang đợi ' + S.names[net.role === 'host' ? 1 : 0] + ' quay lại' + (net.role === 'host' ? ' (mã phòng ' + net.code + ')' : '') + '. Ván chơi được giữ nguyên.'; }
 }
 function lobPics(l) { setHTML($('lobPics'), l.map((q, i) => `<div style="--c:${Art.PC[i]}">${q ? `<img alt="" src="${World.avatar(q[1])}"><strong>${esc(q[0])}</strong>` : '<b>?</b><strong>Đang đợi</strong>'}</div>`).join('')); }
-function leave() { net.link?.close(); idle?.(); idle = null; Object.assign(net, { link: null, peer: null, gid: '', go: false, lost: false, hpz: null, full: 0 }); }
+function leave() { net.link?.close(); idle?.(); idle = null; Object.assign(net, { link: null, peer: null, gid: '', go: false, lost: false, hpz: null, byG: false, full: 0 }); }
 const WHY = { guest: 'Claude không cho người mở bằng link công khai vào phòng. Nhờ chủ game bấm Share, mời đúng email tài khoản Claude của bạn, rồi bạn đăng nhập và mở lại link. Trong lúc đợi, bạn vẫn chơi với máy được.',
   slow: 'Chưa nối được, có thể do mạng chậm. Rời phòng rồi thử lại.', none: 'Chưa tới được trạm nối phòng. Kiểm tra mạng, tắt chặn quảng cáo hoặc VPN cho trang này, rồi thử lại.' };
 async function enter(role, code) {
@@ -1983,7 +1984,7 @@ function fresh(m) {
 function demo() { mode = 'title'; S = Sim.newGame({ seed: 4242, names: ['', ''], looks: [0, 1], baby: 'Bống', diff: 'nhe' }); mem[0] = {}; mem[1] = {}; mem[0].mate = mem[1]; mem[1].mate = mem[0]; const v = [mkDev(), mkDev()]; for (let i = 0; i < 1500; i++) Sim.step(S, 1 / 30, [Sim.bot(S, 0, mem[0], 1 / 30), Sim.bot(S, 1, mem[1], 1 / 30)]); lastEv = S.evn; }
 function home() { leave(); $('inviteText')?.remove(); if (/^#phong-/.test(location.hash)) try { location.hash = ''; } catch {}
   paused = false; app.dataset.on = 'title'; document.body.classList.remove('isguest'); demo(); buildPads(); buildViews(); unlock(); const s = store.get('save'); $('goSaved').hidden = !(s && s.S && s.S.v === 1); if (s?.S?.v === 1) $('goSaved').textContent = `Chơi tiếp: ${s.S.baby.name}, ${Sim.STAGES[s.S.stage].name.toLowerCase()}`; shown = null; setScr('title'); fit(); }
-function togglePause() { if (scr === 'help' || scr === 'book') return closeHelp(); if (scr || S.phase === 'dead' || S.phase === 'win') return; if (mode === 'guest') { net.pz++; paused = !paused; } else paused = !paused; sync(); if (!paused) lock(); }
+function togglePause() { if (scr === 'help' || scr === 'book') return closeHelp(); if (scr || S.phase === 'dead' || S.phase === 'win') return; if (mode === 'guest') { net.pz++; paused = !paused; } else { paused = !paused; net.byG = false; } sync(); if (!paused) lock(); }
 function closeHelp() { setScr(helpFrom); if (!overlay()) lock(); }
 function book(from) { helpFrom = from; setScr('book'); }
 function help(from) { helpFrom = from; setScr('help'); }
@@ -2083,7 +2084,7 @@ function away(on) {
   if (!on) { idle?.(); idle = null; return; } if (idle) return; const beat = () => { net.t = 0; netTick(0); };
   try { const u = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),700)'])), w = new Worker(u); w.onmessage = beat; idle = () => { w.terminate(); URL.revokeObjectURL(u); }; } catch { const t = setInterval(beat, 1000); idle = () => clearInterval(t); }
 }
-document.addEventListener('visibilitychange', () => { Sound.rest(document.hidden); if (net.link) away(document.hidden); if (document.hidden && mode !== 'title' && mode !== 'guest' && !scr && S.phase !== 'dead' && S.phase !== 'win') { paused = true; } });
+document.addEventListener('visibilitychange', () => { Sound.rest(document.hidden); if (net.link) away(document.hidden); if (document.hidden && mode !== 'title' && mode !== 'guest' && !scr && S.phase !== 'dead' && S.phase !== 'win') { paused = true; net.byG = false; } });
 
 // Trang được cập nhật khi đang mở: giữ lại ván đang chơi (trừ chơi online)
 window.claude?.hot?.snapshot?.(() => mode === 'solo' || mode === 'local' ? { m: mode, S } : {});
