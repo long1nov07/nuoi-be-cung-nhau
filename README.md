@@ -4,10 +4,10 @@ Game 3D góc nhìn thứ nhất cho hai người, cùng nuôi một em bé từ 
 
 ## Chơi chung từ xa
 
-1. Một người bấm **Tạo phòng**, **Tạo phòng mới**, chép lời mời và gửi cho người kia.
-2. Người kia mở link trong lời mời, bấm **Vào phòng**, chép mã trả lời và gửi lại.
-3. Người tạo phòng dán mã vào ô, bấm **Nối máy**, rồi **Bắt đầu**.
+1. Một người bấm **Tạo phòng**, **Tạo phòng mới**, rồi gửi mã 5 số (hoặc lời mời) cho người kia.
+2. Người kia mở game, bấm **Vào phòng có sẵn**, nhập mã 5 số.
+3. Người tạo phòng bấm **Bắt đầu**.
 
-Cả hai giữ trang mở trong lúc trao mã. Hai máy nối trực tiếp với nhau nên một số mạng 4G và mạng công ty không nối được, hãy dùng wifi nhà.
+Hai máy tìm nhau qua trạm MQTT công cộng (EMQX, HiveMQ, Mosquitto) rồi nối thẳng với nhau. Mạng nào chặn nối thẳng thì dữ liệu đi qua trạm, đã mã hóa bằng khóa rút từ mã phòng.
 
 Hình ảnh dựng bằng [three.js](https://threejs.org), giấy phép MIT (`three-LICENSE.txt`).

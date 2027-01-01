@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nuôi bé cùng nhau</title>
-<meta name="claude:search" content="Game 3D góc nhìn thứ nhất cho hai người: mỗi người ở trong cùng một căn nhà, nhìn bằng mắt nhân vật của mình, cùng chăm một em bé từ sơ sinh tới ngày vào lớp một. Tạo phòng bằng mã 4 số, chia đôi màn hình hoặc chơi với máy. Pha sữa, thay tã, ru ngủ, tắm bé trước khi hết giờ. Có giọng nói, tiếng khóc cười của bé và tiếng động quanh nhà. First-person co-op parenting game for couples.">
+<meta name="claude:search" content="Game 3D góc nhìn thứ nhất cho hai người: mỗi người ở trong cùng một căn nhà, nhìn bằng mắt nhân vật của mình, cùng chăm một em bé từ sơ sinh tới tuổi mười tám. Tạo phòng bằng mã 5 số, chia đôi màn hình hoặc chơi với máy. Pha sữa, thay tã, ru ngủ, tắm bé trước khi hết giờ. Có giọng nói, tiếng khóc cười của bé và tiếng động quanh nhà. First-person co-op parenting game for couples.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://claude.ai/artifact/VjB1nUMHK1BoQbujBYmbqA">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +102,6 @@ h3{margin:6px 0 0;justify-self:start;font-size:19px}#turns{margin:0;display:grid
 #over section[data-s=book]{width:min(100%,560px)}#bookOk{position:sticky;bottom:0;width:100%;box-shadow:0 0 0 10px var(--cream)}
 @media(max-width:600px){.mi.psy{padding:8px 12px 12px;grid-column:1/-1;grid-template-columns:34px 1fr;justify-items:start;text-align:left}.mi.psy small{display:block}.mi u{width:100%}#tip{top:calc(var(--t) + 250px);width:86vw}}
 @media(max-height:480px){.mi.psy small{display:block;font-size:12px}#tip{font-size:13px}}
-#swap{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%}#swapIn{font-family:inherit;font-size:16px;line-height:1.3;min-height:52px;resize:none;border:0;border-radius:14px;padding:8px 12px;background:#fff;color:inherit;box-shadow:inset 0 0 0 2px #0002}#rejoin{margin-bottom:8px}#swap[hidden],#rejoin[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -146,7 +145,7 @@ h3{margin:6px 0 0;justify-self:start;font-size:19px}#turns{margin:0;display:grid
     <div class="col" id="setupGo"><button id="start" class="big">Bắt đầu</button></div>
     <div class="col" id="onlineGo">
       <button id="mkRoom" class="big">Tạo phòng mới</button>
-      <form id="joinForm"><input id="code" inputmode="numeric" maxlength="4" placeholder="Mã 4 số" aria-label="Mã phòng" autocomplete="off"><button class="big alt">Vào phòng</button></form>
+      <form id="joinForm"><input id="code" inputmode="numeric" maxlength="5" placeholder="Mã 5 số" aria-label="Mã phòng" autocomplete="off"><button class="big alt">Vào phòng</button></form>
     </div>
     <button class="text back">Quay lại</button>
   </section>
@@ -155,7 +154,6 @@ h3{margin:6px 0 0;justify-self:start;font-size:19px}#turns{margin:0;display:grid
     <h2 id="lobT">Phòng của hai người</h2>
     <p id="lobCode"></p><div id="lobPics"></div>
     <p id="lobMsg"></p>
-    <form id="swap" hidden><textarea id="swapIn" rows="2" placeholder="Dán mã trả lời" aria-label="Mã trả lời" autocomplete="off" spellcheck="false"></textarea><button class="big">Nối máy</button></form>
     <div class="col"><button id="invite" class="big alt" hidden>Chép lời mời</button><button id="lobStart" class="big" hidden>Bắt đầu</button><button class="text back">Rời phòng</button></div>
   </section>
 
@@ -188,7 +186,7 @@ h3{margin:6px 0 0;justify-self:start;font-size:19px}#turns{margin:0;display:grid
 
   <section data-s="nogl"><h2>Chưa mở được đồ họa 3D</h2><p>Trình duyệt này đang tắt WebGL. Hãy bật tăng tốc phần cứng hoặc thử Chrome, Edge, Safari bản mới.</p></section>
 
-  <section data-s="lost"><h2>Mất kết nối</h2><p id="lostMsg"></p><button id="rejoin" class="big" hidden>Mời lại, giữ nguyên ván</button><button class="text quit">Về màn hình đầu</button></section>
+  <section data-s="lost"><h2>Mất kết nối</h2><p id="lostMsg"></p><button class="text quit">Về màn hình đầu</button></section>
 
   <section data-s="choice">
     <img id="chPic" alt=""><h2 id="chT"></h2><p id="chQ"></p><div id="chRows"></div><p id="chR" aria-live="polite"></p>
@@ -1524,11 +1522,11 @@ root.Foley = {
   }
 };
 })(self);
-</script><script>/* Ba cách nối hai máy, cùng một giao diện {send, close}:
+</script><script>/* Ba cách nối hai máy, cùng một giao diện {send, close}, cùng mã phòng 5 số:
    1. Trang xuất bản trên claude.ai: khả năng "room".
    2. Chạy bằng node server.js: luồng sự kiện (SSE) + POST.
-   3. Mở thẳng tệp, hoặc trang tĩnh như GitHub Pages: nối trực tiếp bằng WebRTC. Không có máy chủ giữa chừng nên hai người tự gửi mã cho nhau:
-      chủ phòng gửi lời mời, khách gửi lại mã trả lời. STUN chỉ để mỗi máy biết địa chỉ internet của mình. */
+   3. Trang tĩnh (GitHub Pages) hoặc mở thẳng tệp: hai máy tìm nhau qua trạm MQTT công cộng, rồi nối thẳng bằng WebRTC.
+      Chưa nối thẳng được, hoặc mạng chặn, thì dữ liệu đi qua trạm. */
 (function (root) {
 const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, null))]);
 async function viaRoom(code, on) {
@@ -1552,36 +1550,91 @@ async function viaServer(code, on) {
   const flush = async () => { if (busy > 3 || !next) return; busy++; const body = JSON.stringify({ q: ++n, d: next }); next = null; try { await fetch('api/send' + q, { method: 'POST', body }); } catch {} busy--; flush(); };
   return { send: d => { next = d; flush(); }, close: () => es.close() };
 }
-// Không nối được thì ném lỗi: 'guest' là nền tảng không cho người xem này vào phòng (vào bằng link công khai), 'slow' là mạng, 'none' là không có máy chủ.
+
+/* ---------- Trạm MQTT: bản rút gọn của MQTT 3.1.1 trên WebSocket, chỉ có QoS 0 ---------- */
+const HUBS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'];
-const pipe = async (bytes, s) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
-async function toCode(d) { const b = await pipe(new TextEncoder().encode(d.type[0] + d.sdp), new CompressionStream('deflate-raw')); return 'NB-' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-async function fromCode(text, want) { // mã luôn nằm cuối tin nhắn; ứng dụng chat có thể chèn khoảng trắng
-  const m = /NB-([\w-]{80,})/.exec(String(text).replace(/\s+/g, '')); if (!m) throw Error('code');
-  let s; try { s = new TextDecoder().decode(await pipe(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), new DecompressionStream('deflate-raw'))); } catch { throw Error('code'); }
-  if (s[0] !== want[0]) throw Error('swap'); return { type: want, sdp: s.slice(1) };
+const utf = new TextEncoder(), str = s => { const b = utf.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+function packet(type, head, body = new Uint8Array(0)) {
+  const len = []; let n = head.length + body.length; do { len.push(n % 128 | (n > 127 ? 128 : 0)); n = n >> 7; } while (n);
+  const o = new Uint8Array(1 + len.length + head.length + body.length); o[0] = type; o.set(len, 1); o.set(head, 1 + len.length); o.set(body, 1 + len.length + head.length); return o;
 }
-async function direct(offer, on) {
-  const remote = offer ? await fromCode(offer, 'offer') : null, pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); let ch, again;
-  const use = c => { ch = c; c.onopen = () => clearInterval(again); c.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.q > use.q) { use.q = m.q; on(m.d, 'rtc'); } }; c.onclose = () => on(null, '*'); }; use.q = 0;
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && ch) on(null, '*'); };
-  if (remote) { pc.ondatachannel = e => use(e.channel); await pc.setRemoteDescription(remote); } else use(pc.createDataChannel('be', { ordered: false, maxRetransmits: 0 }));
-  await pc.setLocalDescription();
-  await new Promise(r => { const t = setTimeout(r, 5000); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }; pc.onicegatheringstatechange(); });
-  // Chủ phòng có thể vài phút sau mới dán mã trả lời. Trình duyệt bỏ cuộc sau khoảng 15 giây, và bỏ qua địa chỉ đưa lại y nguyên,
-  // nên khách đưa lại địa chỉ của chủ phòng với số hiệu mới để tiếp tục gõ cửa, giữ đường vào không đóng.
-  if (remote) {
-    const c = (remote.sdp.match(/^a=candidate:.*$/gm) || []).filter(l => !/ tcp /i.test(l)); let k = 0;
-    again = setInterval(() => { k++; c.forEach((l, i) => pc.addIceCandidate({ candidate: l.slice(2).replace(/^candidate:\S+ (\d+) (\S+) (\d+)/, (m, a, b, pr) => `candidate:${k * 10 + i} ${a} ${b} ${Math.max(1, pr - k)}`), sdpMid: '0', sdpMLineIndex: 0 }).catch(() => {})); }, 4000);
-  }
-  let n = 0; return { pc, code: await toCode(pc.localDescription), answer: async t => pc.setRemoteDescription(await fromCode(t, 'answer')),
-    send: d => { if (ch && ch.readyState === 'open' && ch.bufferedAmount < 65536) ch.send(JSON.stringify({ q: ++n, d })); }, close: () => { clearInterval(again); pc.close(); } };
+function hub(url, topic, on) { // on(bytes) khi có tin; tự nối lại khi rớt
+  let ws, beat, dead = false; const h = { up: false, pub: (t, b) => { if (h.up && ws.bufferedAmount < 65536) ws.send(packet(0x30, str(t), b)); }, close: () => { dead = true; h.up = false; clearInterval(beat); ws.close(); } };
+  (function open() {
+    try { ws = new WebSocket(url, 'mqtt'); } catch { return; } ws.binaryType = 'arraybuffer'; let buf = new Uint8Array(0);
+    ws.onopen = () => ws.send(packet(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('nb' + Math.random().toString(36).slice(2, 14))]));
+    ws.onmessage = e => {
+      const a = new Uint8Array(e.data), j = new Uint8Array(buf.length + a.length); j.set(buf); j.set(a, buf.length); buf = j;
+      for (;;) {
+        let n = 0, i = 1, s = 0, c; do { if (i >= buf.length) return; c = buf[i++]; n |= (c & 127) << s; s += 7; } while (c & 128 && s < 28);
+        if (buf.length < i + n) return; const k = buf[0] >> 4, b = buf.slice(i, i + n); buf = buf.slice(i + n);
+        if (k === 2) { if (b[1]) return ws.close(); ws.send(packet(0x82, [0, 1, ...str(topic), 0])); }
+        if (k === 9) { h.up = true; h.ready && h.ready(); clearInterval(beat); beat = setInterval(() => ws.readyState === 1 && ws.send(packet(0xc0, [])), 25000); }
+        if (k === 3) { const t = b[0] << 8 | b[1]; on(b.slice(2 + t), h); }
+      }
+    };
+    ws.onclose = () => { h.up = false; clearInterval(beat); if (!dead) setTimeout(() => dead || open(), 2500); };
+  })();
+  return h;
 }
-const claude = window.claude && window.claude.use, able = !claude && !!root.RTCPeerConnection && !!root.CompressionStream;
-const ping = () => wait(fetch('api/ping').then(r => r.ok ? r.text() : '').catch(() => ''), 3000);
-root.Net = { stun: STUN, direct: able && !/^http/.test(location.protocol), meet: direct,
-  ready: able && /^http/.test(location.protocol) ? ping().then(t => { root.Net.direct = t !== 'nuoi-be'; }) : Promise.resolve(),
-  async open(code, on) { if (window.claude && window.claude.use) return viaRoom(code, on); const l = await viaServer(code, on); if (!l) throw Error('none'); return l; } };
+
+/* Trạm công cộng ai cũng nghe được, nên tên kênh và nội dung được mã hóa bằng khóa rút từ mã phòng. Mã 5 số chỉ đủ chống tò mò, không phải bí mật tuyệt đối. */
+async function lockbox(code) {
+  const base = await crypto.subtle.importKey('raw', utf.encode('nuoi-be:' + code), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf.encode('nuoi-be-cung-nhau'), iterations: 150000 }, base, 384));
+  const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), pipe = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+  return { topic: 'nuoibe/' + [...bits.slice(32)].map(x => x.toString(16).padStart(2, '0')).join(''),
+    seal: async o => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await pipe(utf.encode(JSON.stringify(o)), new CompressionStream('deflate-raw')))), r = new Uint8Array(12 + c.length); r.set(iv); r.set(c, 12); return r; },
+    open: async b => JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))), new DecompressionStream('deflate-raw')))) };
+}
+
+async function viaHub(code, on, role) {
+  if (!root.crypto?.subtle || !root.CompressionStream) throw Error('none');
+  const box = await lockbox(code), me = Math.random().toString(36).slice(2, 12), host = role === 'host', mine = box.topic + (host ? '/h' : '/g'), theirs = box.topic + (host ? '/g' : '/h');
+  let peer = null, heard = 0, lastQ = 0, n = 0, sig = 0, pc = null, ch = null, offer = null, answer = null, best = null, sentAt = 0, closed = false; const seen = new Set();
+  const say = async (o, one) => { const b = await box.seal({ ...o, f: me, m: ++sig }); if (!closed) for (const h of one ? [one] : hubs) h.pub(theirs, b); };
+  const data = (q, d) => { heard = performance.now(); if (q > lastQ) { lastQ = q; on(d, peer); } };
+  const drop = () => { if (pc) { pc.onicegatheringstatechange = null; pc.close(); } pc = ch = null; };
+  const wire = c => { c.onopen = () => { ch = c; }; c.onclose = () => { if (ch === c) ch = null; }; c.onmessage = e => { try { const m = JSON.parse(e.data); data(m.q, m.d); } catch {} }; };
+  const gather = async () => { await pc.setLocalDescription(); const p = pc; await new Promise(r => { const t = setTimeout(r, 2500); p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') { clearTimeout(t); r(); } }; p.onicegatheringstatechange(); }); return p.localDescription.sdp; };
+  const call = async () => { // chủ phòng gọi; nhắc lại tới khi khách trả lời
+    drop(); offer = answer = null; if (!root.RTCPeerConnection) return; const to = peer, p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); wire(pc.createDataChannel('be', { ordered: false, maxRetransmits: 0 }));
+    const s = await gather(); if (pc === p && peer === to) { offer = { k: 'offer', to, s }; say(offer); }
+  };
+  const heardMsg = async (b, h) => {
+    let m; try { m = await box.open(b); } catch { return; } if (closed || !m || m.f === me || (m.to && m.to !== me)) return;
+    if (m.k === 'd') { if (m.f === peer) { best = h; data(m.q, m.d); } return; }
+    const id = m.f + m.m; if (seen.has(id)) return; seen.add(id); if (seen.size > 400) seen.delete(seen.values().next().value); best = h;
+    if (m.k === 'bye') { if (m.f === peer) { drop(); on(null, peer); if (host) peer = null; } return; }
+    if (host && m.k === 'hi') {
+      if (m.f === peer) { heard = performance.now(); if (offer && !answer) say(offer); return; }
+      if (peer && performance.now() - heard < 4000) return say({ k: 'full', to: m.f });
+      peer = m.f; lastQ = 0; heard = performance.now(); say({ k: 'ok', to: peer }); call().catch(() => {});
+    }
+    if (host && m.k === 'answer' && m.f === peer && pc && !answer) { answer = m.s; pc.setRemoteDescription({ type: 'answer', sdp: m.s }).catch(() => {}); }
+    if (!host && m.k === 'full' && !peer) on({ r: 'h', full: 1 }, m.f);
+    if (!host && (m.k === 'ok' || m.k === 'offer') && m.f !== peer) { drop(); offer = answer = null; peer = m.f; lastQ = 0; }
+    if (!host && m.k === 'offer') {
+      if (m.s === offer) { if (answer) say(answer); return; } offer = m.s; drop(); if (!root.RTCPeerConnection) return;
+      const p = pc = new RTCPeerConnection({ iceServers: [{ urls: root.Net.stun }] }); pc.ondatachannel = e => wire(e.channel);
+      try { await pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await gather(); if (pc === p) { answer = { k: 'answer', to: peer, s }; say(answer); } } catch {}
+    }
+  };
+  const hubs = root.Net.hubs.map(u => hub(u, mine, heardMsg));
+  const up = await wait(new Promise(r => hubs.forEach(h => { h.ready = () => r(true); })), 15000);
+  const close = () => { if (peer) say({ k: 'bye', to: peer }).catch(() => {}); drop(); clearInterval(tick); setTimeout(() => { closed = true; hubs.forEach(h => h.close()); }, 300); };
+  // Khách gõ cửa tới khi có chủ phòng, và tiếp tục khi chủ phòng im lặng, để vào lại được sau khi rớt mạng
+  const knock = () => { if (!host && (!peer || !ch || performance.now() - heard > 3000)) say({ k: 'hi' }).catch(() => {}); }, tick = setInterval(knock, 1500);
+  if (!up) { close(); throw Error('none'); } knock();
+  return { get way() { return ch ? 'thẳng' : peer ? 'trạm' : ''; }, close, send: d => {
+    if (!peer) return; const q = ++n;
+    if (ch && ch.readyState === 'open') { if (ch.bufferedAmount < 65536) ch.send(JSON.stringify({ q, d })); if (performance.now() - heard < 2000) return; }
+    if (performance.now() - sentAt < 95) return; sentAt = performance.now(); say({ k: 'd', to: peer, q, d }, best && best.up ? best : hubs.find(h => h.up) || hubs[0]).catch(() => {});
+  } };
+}
+// Không nối được thì ném lỗi: 'guest' là nền tảng không cho người xem này vào phòng (vào bằng link công khai), 'slow' là mạng, 'none' là không tới được trạm nào.
+root.Net = { hubs: HUBS, stun: STUN, async open(code, on, role) { if (window.claude && window.claude.use) return viaRoom(code, on); return await viaServer(code, on) || viaHub(code, on, role); } };
 })(self);
 </script><script>{
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, m => '&#' + m.charCodeAt() + ';');
@@ -1849,9 +1902,10 @@ function onNet(d, from) {
     net.in = { x: num(i.x), y: num(i.y), a: !!i.a, d: i.d | 0, t: i.t | 0, c: i.c | 0, f: Number.isFinite(i.f) ? i.f : 0 }; net.nm = clean(d.nm, 'Mẹ'); net.lk = (d.lk | 0) & 3;
     if (fresh && net.go) { S.pl[1].ld = null; S.pl[1].lt = null; net.hpz = null; }
     if (net.hpz !== null && d.pz !== net.hpz) paused = !paused; net.hpz = d.pz;
-    if (scr === 'lobby') { if ($('lobStart').hidden) Sound.play('join'); $('lobMsg').textContent = net.nm + ' đã vào phòng. Mỗi người sẽ thấy căn nhà từ mắt của mình.'; $('lobStart').hidden = false; $('invite').hidden = $('swap').hidden = true; lobPics([[prefs.names[0], prefs.looks[0]], [net.nm, net.lk]]); }
+    if (scr === 'lobby') { if ($('lobStart').hidden) Sound.play('join'); $('lobMsg').textContent = net.nm + ' đã vào phòng. Mỗi người sẽ thấy căn nhà từ mắt của mình.'; $('lobStart').hidden = false; $('invite').hidden = true; lobPics([[prefs.names[0], prefs.looks[0]], [net.nm, net.lk]]); }
   }
   if (net.role === 'guest' && d.r === 'h') {
+    if (d.full) { net.full += 4; if (net.full > 20 && scr === 'lobby') { leave(); setScr('setup'); alertLine('Phòng này đã đủ hai người.'); } return; }
     net.peer = from; net.seen = performance.now();
     if (d.g && d.g !== net.id) { net.full = (net.full | 0) + 1; if (net.full > 20 && scr === 'lobby') { leave(); setScr('setup'); alertLine('Phòng này đã đủ hai người.'); } return; }
     net.full = 0;
@@ -1871,33 +1925,16 @@ function netTick(dt) {
   if (!net.link || (net.t -= dt) > 0) return; net.t = 1 / 16; net.h = (net.h + 1) % 1e6;
   if (net.role === 'host') net.link.send({ r: 'h', h: net.h, g: net.gid || '', nm: prefs.names[0], pz: paused || (scr && net.go) ? 1 : 0, S: net.go ? pack(S) : null });
   else { const v = dev[0]; net.link.send({ r: 'g', id: net.id, h: net.h >> 3, i: pack({ x: v.x, y: v.y, f: v.f, a: v.a, d: v.d, t: v.t, c: v.c }), nm: prefs.names[1], lk: prefs.looks[1], pz: net.pz }); }
-  if (net.go) { net.lost = performance.now() - net.seen > 5000; if (net.lost) $('lostMsg').textContent = 'Đang đợi ' + S.names[net.role === 'host' ? 1 : 0] + ' quay lại' + (net.role === 'host' && net.code ? ' (mã phòng ' + net.code + ')' : '') + '. Ván chơi được giữ nguyên.'; if (Net.direct) $('rejoin').hidden = net.role !== 'host'; }
+  if (net.go) { net.lost = performance.now() - net.seen > 5000; if (net.lost) $('lostMsg').textContent = 'Đang đợi ' + S.names[net.role === 'host' ? 1 : 0] + ' quay lại' + (net.role === 'host' ? ' (mã phòng ' + net.code + ')' : '') + '. Ván chơi được giữ nguyên.'; }
 }
 function lobPics(l) { setHTML($('lobPics'), l.map((q, i) => `<div style="--c:${Art.PC[i]}">${q ? `<img alt="" src="${World.avatar(q[1])}"><strong>${esc(q[0])}</strong>` : '<b>?</b><strong>Đang đợi</strong>'}</div>`).join('')); }
 function leave() { net.link?.close(); Object.assign(net, { link: null, peer: null, gid: '', go: false, lost: false, hpz: null, full: 0 }); }
 const WHY = { guest: 'Claude không cho người mở bằng link công khai vào phòng. Nhờ chủ game bấm Share, mời đúng email tài khoản Claude của bạn, rồi bạn đăng nhập và mở lại link. Trong lúc đợi, bạn vẫn chơi với máy được.',
-  slow: 'Chưa nối được, có thể do mạng chậm. Rời phòng rồi thử lại.', none: 'Trang này không có phòng. Chạy “node server.js” rồi cả hai mở cùng một địa chỉ.',
-  code: 'Mã chưa đúng. Nhờ người ấy chép lại và gửi cả tin nhắn.', swap: 'Nhầm mã rồi. Chủ phòng gửi lời mời, người vào phòng gửi lại mã trả lời.' };
-/* Nối trực tiếp: chủ phòng đưa lời mời, khách đưa mã trả lời, chủ phòng dán vào là xong. */
-async function meet(role, text) {
-  leave(); net.role = role; net.code = ''; setScr('lobby'); $('lobStart').hidden = $('invite').hidden = $('swap').hidden = true; $('lobCode').textContent = $('swapIn').value = '';
-  $('lobMsg').textContent = 'Đang tạo mã…'; lobPics(role === 'host' ? [[prefs.names[0], prefs.looks[0]], null] : []); const my = net.try = {};
-  let l = null, why = ''; try { l = await Net.meet(text, (d, p) => { if (net.try === my) onNet(d, p); }); } catch (e) { why = e.message; }
-  if (net.try !== my || scr !== 'lobby') { l?.close(); return; }
-  if (!l) { $('lobMsg').textContent = WHY[why] || WHY.slow; return; }
-  net.link = l; $('invite').hidden = false; $('invite').textContent = inviteT(); $('swap').hidden = role !== 'host';
-  $('lobMsg').textContent = role === 'host' ? 'Chép lời mời gửi cho người ấy. Người ấy gửi lại mã trả lời, dán vào ô dưới. Giữ trang này mở.' : 'Chép mã trả lời gửi lại cho người ấy, rồi đợi ở đây. Giữ trang này mở.';
-}
-async function answer() {
-  const my = net.try; $('lobMsg').textContent = 'Đang nối hai máy…'; try { await net.link.answer($('swapIn').value); } catch (e) { $('lobMsg').textContent = WHY[e.message] || 'Mã này đã dùng hoặc đã cũ. Rời phòng rồi tạo lời mời mới.'; return; }
-  $('swap').hidden = $('invite').hidden = true;
-  setTimeout(() => { if (net.try === my && scr === 'lobby' && !net.peer) $('lobMsg').textContent = 'Chưa nối được. Mạng của một trong hai người có thể chặn nối trực tiếp, thường gặp ở 4G và mạng công ty. Thử đổi mạng, rồi tạo lời mời mới.'; }, 20000);
-}
-const inviteT = () => !Net.direct ? 'Chép lời mời' : net.role === 'host' ? '1. Chép lời mời' : 'Chép mã trả lời';
+  slow: 'Chưa nối được, có thể do mạng chậm. Rời phòng rồi thử lại.', none: 'Chưa tới được trạm nối phòng. Kiểm tra mạng, tắt chặn quảng cáo hoặc VPN cho trang này, rồi thử lại.' };
 async function enter(role, code) {
   leave(); net.role = role; net.code = code; setScr('lobby'); $('lobStart').hidden = $('invite').hidden = true; $('lobCode').textContent = role === 'host' ? code : '';
   $('lobMsg').textContent = 'Đang nối…'; lobPics(role === 'host' ? [[prefs.names[0], prefs.looks[0]], null] : []); const my = net.try = {};
-  let l = null, why = ''; try { l = await Net.open(code, (d, p) => { if (net.try === my) onNet(d, p); }); } catch (e) { why = e.message; }
+  let l = null, why = ''; try { l = await Net.open(code, (d, p) => { if (net.try === my) onNet(d, p); }, role); } catch (e) { why = e.message; }
   if (net.try !== my || scr !== 'lobby') { l?.close(); return; }
   if (!l) { $('lobMsg').textContent = WHY[why] || WHY.slow; return; }
   net.link = l; $('invite').hidden = role !== 'host'; if (role === 'host') try { location.hash = 'phong-' + code; } catch {}
@@ -1932,7 +1969,7 @@ function fresh(m) {
   begin(m, Sim.newGame({ names, looks, baby: prefs.baby, diff: prefs.diff }));
 }
 function demo() { mode = 'title'; S = Sim.newGame({ seed: 4242, names: ['', ''], looks: [0, 1], baby: 'Bống', diff: 'nhe' }); mem[0] = {}; mem[1] = {}; mem[0].mate = mem[1]; mem[1].mate = mem[0]; const v = [mkDev(), mkDev()]; for (let i = 0; i < 1500; i++) Sim.step(S, 1 / 30, [Sim.bot(S, 0, mem[0], 1 / 30), Sim.bot(S, 1, mem[1], 1 / 30)]); lastEv = S.evn; }
-function home() { leave(); $('inviteText')?.remove(); if (/^#(phong|NB)-/.test(location.hash)) try { location.hash = ''; } catch {}
+function home() { leave(); $('inviteText')?.remove(); if (/^#phong-/.test(location.hash)) try { location.hash = ''; } catch {}
   paused = false; app.dataset.on = 'title'; document.body.classList.remove('isguest'); demo(); buildPads(); buildViews(); unlock(); const s = store.get('save'); $('goSaved').hidden = !(s && s.S && s.S.v === 1); if (s?.S?.v === 1) $('goSaved').textContent = `Chơi tiếp: ${s.S.baby.name}, ${Sim.STAGES[s.S.stage].name.toLowerCase()}`; shown = null; setScr('title'); fit(); }
 function togglePause() { if (scr === 'help' || scr === 'book') return closeHelp(); if (scr || S.phase === 'dead' || S.phase === 'win') return; if (mode === 'guest') { net.pz++; paused = !paused; } else paused = !paused; sync(); if (!paused) lock(); }
 function closeHelp() { setScr(helpFrom); if (!overlay()) lock(); }
@@ -1947,18 +1984,16 @@ $('turns').innerHTML = Notes.TURN.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).j
 $('notes').innerHTML = Object.entries(Notes.NOTE).map(([k, n]) => `<details><summary><img alt="" src="${Art.icon(k === 'exam' ? 'talk' : k)}"><span><strong>${n.t}</strong><small>${n.age}</small></span></summary><p>${n.x}</p><p><b>Ngoài đời:</b> ${n.d}</p><p class="src">Nguồn: ${n.s.map(s => `<a href="${Notes.SRC[s][1]}" target="_blank" rel="noopener">${Notes.SRC[s][0]}</a>`).join('; ')}</p></details>`).join('');
 $('goHelp').onclick = () => help('title'); $('helpP').onclick = () => help(''); $('helpOk').onclick = closeHelp;
 $('start').onclick = () => { readSetup(); fresh(setupMode); if (!store.get('seen')) { store.set('seen', 1); help(''); } };
-$('mkRoom').onclick = async () => { readSetup(); kept = null; await Net.ready; if (Net.direct) meet('host'); else enter('host', String(Math.floor(1000 + Math.random() * 9000))); };
-let kept = null; $('rejoin').onclick = () => { const s = pack(S); home(); kept = s; meet('host'); }; $('swap').onsubmit = e => { e.preventDefault(); answer(); };
-Net.ready.then(() => { if (!Net.direct) return; $('code').removeAttribute('maxlength'); $('code').inputMode = 'text'; $('code').placeholder = 'Dán lời mời'; $('code').setAttribute('aria-label', 'Lời mời'); });
-$('joinForm').onsubmit = async e => { e.preventDefault(); await Net.ready; if (Net.direct) { if (!$('code').value.trim()) return $('code').focus(); readSetup(); return meet('guest', $('code').value); } const c = $('code').value.replace(/\D/g, ''); if (c.length !== 4) { $('code').focus(); return alertLine('Mã phòng gồm 4 số'); } readSetup(); enter('guest', c); };
-$('lobStart').onclick = () => { if (kept) begin('host', kept); else fresh('host'); kept = null; };
-/* Lời mời: link kèm #phong-1234. Trên claude.ai trang nằm trong khung riêng nên lấy địa chỉ từ thẻ canonical. */
-const roomHash = () => (/^#phong-(\d{4})$/.exec(location.hash) || (Net.direct && /^#(NB-[\w-]{80,})$/.exec(location.hash)) || [])[1];
+$('mkRoom').onclick = () => { readSetup(); enter('host', String(Math.floor(10000 + Math.random() * 90000))); };
+$('joinForm').onsubmit = e => { e.preventDefault(); const c = $('code').value.replace(/\D/g, ''); if (c.length !== 5) { $('code').focus(); return alertLine('Mã phòng gồm 5 số'); } readSetup(); enter('guest', c); };
+$('lobStart').onclick = () => fresh('host');
+/* Lời mời: link kèm #phong-12345. Trên claude.ai trang nằm trong khung riêng nên lấy địa chỉ từ thẻ canonical. */
+const roomHash = () => (/^#phong-(\d{5})$/.exec(location.hash) || [])[1];
 $('invite').onclick = async () => {
-  const home = window.claude?.use ? document.querySelector('link[rel=canonical]').href : location.href.split('#')[0], text = Net.direct ? (net.role !== 'host' ? 'Mã trả lời, dán vào ô trong phòng: ' : /^http/.test(home) ? `Vào nuôi bé cùng mình nhé! Mở link này, bấm Vào phòng, rồi gửi lại mình mã trả lời:\n${home}#` : 'Mở tệp game, bấm Vào phòng có sẵn rồi dán cả tin nhắn này: ') + net.link.code : `Vào nuôi bé cùng mình nhé! Mã phòng: ${net.code}\n${home}#phong-${net.code}`;
+  const home = window.claude?.use ? document.querySelector('link[rel=canonical]').href : location.href.split('#')[0], text = !/^http/.test(home) ? `Vào nuôi bé cùng mình nhé! Mở tệp game, bấm Vào phòng có sẵn, nhập mã ${net.code}` : `Vào nuôi bé cùng mình nhé! Mã phòng: ${net.code}\n${home}#phong-${net.code}`;
   let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch {}
   if (!ok) { const a = document.createElement('textarea'); a.value = text; $('lobMsg').after(a); a.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) a.remove(); else { a.readOnly = true; a.id = 'inviteText'; } }
-  $('invite').textContent = ok ? 'Đã chép, dán vào tin nhắn nhé' : 'Chép dòng chữ ở trên'; setTimeout(() => { $('invite').textContent = inviteT(); }, 4000);
+  $('invite').textContent = ok ? 'Đã chép, dán vào tin nhắn nhé' : 'Chép dòng chữ ở trên'; setTimeout(() => { $('invite').textContent = 'Chép lời mời'; }, 4000);
 };
 const invited = () => { const c = roomHash(); if (!c || mode !== 'title' || (scr === 'lobby' && net.code === c)) return; setup('join'); $('code').value = c; };
 addEventListener('hashchange', invited);
@@ -2037,7 +2072,7 @@ const boot = d => {
   if (!ready3d) { over.className = 'show'; over.dataset.s = 'nogl'; over.querySelector('[data-s=nogl]').classList.add('on'); return; }
   const c = roomHash(); home(); if (d && d.S && d.S.v === 1) { begin(d.m, d.S); paused = true; } else if (c) { setup('join'); $('code').value = c; } $('load').hidden = true; requestAnimationFrame(frame);
 };
-const go = d => (document.fonts?.load ? Promise.race([document.fonts.load('800 20px "Baloo 2"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).catch(() => {}).then(() => Net.ready).then(() => boot(d));
+const go = d => (document.fonts?.load ? Promise.race([document.fonts.load('800 20px "Baloo 2"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).catch(() => {}).then(() => boot(d));
 if (window.claude?.hot?.ready) window.claude.hot.ready(go); else go(window.claude?.hot?.data ?? {});
 for (const k of ['sfx', 'mus']) { $(k).value = prefs[k]; Sound.volume(k, +prefs[k]); $(k).oninput = e => { prefs[k] = +e.target.value; Sound.volume(k, prefs[k]); store.set('prefs', prefs); if (k === 'sfx') Sound.play('tap'); }; }
 $('sens').value = prefs.sens; $('sens').oninput = e => { prefs.sens = +e.target.value; store.set('prefs', prefs); };
