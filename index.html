@@ -1293,7 +1293,7 @@ h3 {
   <section data-s="help">
     <h2>Cách chơi</h2>
     <ul id="helpList"></ul>
-    <table><tr><th></th><th>Đi</th><th>Nhìn</th><th>Làm</th></tr><tr><th>Phòng</th><td><kbd>WASD</kbd></td><td>Chuột hoặc <kbd>←</kbd> <kbd>→</kbd></td><td><kbd>Space</kbd> hoặc bấm chuột</td></tr><tr><th>Chia đôi, người 1</th><td><kbd>W</kbd> <kbd>S</kbd></td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>Space</kbd></td></tr><tr><th>Chia đôi, người 2</th><td><kbd>↑</kbd> <kbd>↓</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td><td><kbd>Enter</kbd></td></tr></table>
+    <table><tr><th></th><th>Đi</th><th>Nhìn</th><th>Làm</th></tr><tr><th>Phòng</th><td><kbd>WASD</kbd></td><td>Chuột hoặc <kbd>←</kbd> <kbd>→</kbd></td><td>Chuột trái, chuột phải hoặc <kbd>Space</kbd></td></tr><tr><th>Chia đôi, người 1</th><td><kbd>W</kbd> <kbd>S</kbd></td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>Space</kbd></td></tr><tr><th>Chia đôi, người 2</th><td><kbd>↑</kbd> <kbd>↓</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td><td><kbd>Enter</kbd></td></tr></table>
     <p class="tch">Cần tròn bên trái để đi, vuốt trên màn hình để nhìn quanh, nút bên phải để làm việc.</p>
     <button id="helpOk" class="big">Đã hiểu</button>
   </section>
@@ -1375,23 +1375,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // prettier-ignore
   const STAGES = [
   { name: 'Sơ sinh',  goal: 5, decay: [1.25, .75, .85, .6], ev: ['bath', 'fever'], food: 'Sữa', evGap: 26, psy: ['colic'],
-    mile: { k: 'sync', need: 3, name: 'Chụp ảnh đầy tháng', how: 'Đứng cạnh bé, cả hai cùng giữ nút' } },
+    mile: { k: 'sync', need: 3, name: 'Chụp ảnh đầy tháng', how: 'Đứng cạnh bé, cả hai cùng tạo dáng' } },
   { name: '3 tháng',  goal: 5, decay: [1.3, .8, .95, .85], ev: ['bath', 'fever', 'bath'], food: 'Sữa', evGap: 23, psy: ['blue'],
     mile: { k: 'alt', need: 10, name: 'Bé tập lẫy', how: 'Đứng cạnh bé, thay phiên nhau nhấn' } },
   { name: '9 tháng',  goal: 6, decay: [1.4, .8, 1, .95], ev: ['bath', 'danger', 'tidy', 'fever'], food: 'Cháo', evGap: 21, psy: ['peek'],
     mile: { k: 'beat', need: 4, name: 'Hát cho bé nghe', how: 'Cùng nhấn khi vòng tròn khép lại' } },
   { name: '1 tuổi',   goal: 6, decay: [1.45, .85, 1, 1.05], ev: ['danger', 'teach', 'tidy', 'bath', 'fever'], food: 'Cháo', evGap: 18, psy: ['shy'],
-    mile: { k: 'walk', need: 3, name: 'Những bước đầu tiên', how: 'Đứng xa nhau, thay phiên giữ nút để gọi bé' } },
+    mile: { k: 'walk', need: 3, name: 'Những bước đầu tiên', how: 'Đứng xa nhau, thay phiên nhau gọi bé' } },
   { name: '3 tuổi',   goal: 7, decay: [1.45, .8, .95, 1.2], ev: ['danger', 'teach', 'tidy', 'fever', 'bath'], food: 'Cơm', evGap: 17, psy: ['tantrum', 'rule'],
     mile: { k: 'alt', need: 18, name: 'Tập đi xe đạp', how: 'Đứng cạnh bé, thay phiên nhau đẩy' } },
   { name: '6 tuổi',   goal: 7, decay: [1.5, .8, .95, 1.2], ev: ['teach', 'tidy', 'fever', 'teach', 'bath'], food: 'Cơm', evGap: 16, psy: ['school'],
-    mile: { k: 'sync', need: 4, name: 'Ngày đầu đến trường', how: 'Đứng cạnh bé, cả hai cùng giữ nút' } },
+    mile: { k: 'sync', need: 4, name: 'Ngày đầu đến trường', how: 'Đứng cạnh bé, cả hai cùng tạo dáng' } },
   { name: '10 tuổi',  goal: 6, decay: [1.35, .75, .8, 1.25], ev: ['teach', 'tidy', 'fever', 'teach'], food: 'Cơm', evGap: 17, psy: ['listen'],
     mile: { k: 'beat', need: 5, name: 'Cổ vũ con thi chạy', how: 'Đứng cạnh con, cùng nhấn khi vòng tròn khép lại' } },
   { name: '14 tuổi',  goal: 7, decay: [1.4, .95, .8, 1.25], ev: ['tidy', 'teach', 'fever', 'tidy'], food: 'Cơm', evGap: 17, psy: ['space', 'phone'],
     mile: { k: 'alt', need: 18, name: 'Con nấu bữa tối đầu tiên', how: 'Đứng cạnh con, thay phiên nhau phụ bếp' } },
   { name: '17 tuổi',  goal: 7, decay: [1.45, .95, .8, 1.2], ev: ['teach', 'tidy', 'fever', 'teach'], food: 'Cơm', evGap: 16, psy: ['listen', 'rule'],
-    mile: { k: 'sync', need: 5, name: 'Sinh nhật mười tám', how: 'Đứng cạnh con, cả hai cùng giữ nút' } }
+    mile: { k: 'sync', need: 5, name: 'Sinh nhật mười tám', how: 'Đứng cạnh con, cả hai cùng tạo dáng' } }
 ];
 
   const NEEDS = ['no', 'ngu', 'sach', 'vui'];
@@ -1399,10 +1399,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // prettier-ignore
   const M = {
   feed:   { need: 'no',   time: 34, pen: 20, name: 'Cho bé ăn',  how: 'Nấu ở bếp, đem tới cho bé' },
-  sleep:  { need: 'ngu',  time: 36, pen: 16, name: 'Ru bé ngủ',  how: 'Đặt bé vào cũi, giữ nút để ru' },
+  sleep:  { need: 'ngu',  time: 36, pen: 16, name: 'Ru bé ngủ',  how: 'Đặt bé vào cũi rồi ru' },
   diaper: { need: 'sach', time: 36, pen: 16, name: 'Thay tã',    how: 'Đặt bé lên bàn, lấy tã ở tủ đồ' },
   play:   { need: 'vui',  time: 36, pen: 12, name: 'Chơi với bé', how: 'Lấy đồ chơi ở kệ, đem tới cho bé' },
-  bath:   { time: 45, pen: 14, name: 'Tắm cho bé', how: 'Đặt bé vào bồn, cả hai cùng giữ nút', duo: 1 },
+  bath:   { time: 45, pen: 14, name: 'Tắm cho bé', how: 'Đặt bé vào bồn, cả hai cùng tắm cho bé', duo: 1 },
   fever:  { time: 28, pen: 30, name: 'Bé bị sốt',  how: 'Lấy thuốc ở tủ thuốc cho bé ngay', urgent: 1 },
   danger: { time: 13, pen: 28, name: 'Ổ điện!',    how: 'Bế bé ra xa ổ điện', urgent: 1 },
   tidy:   { time: 32, pen: 10, name: 'Dọn đồ chơi', how: 'Nhặt hết đồ rơi trên sàn' },
@@ -1791,17 +1791,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     if (P.t === 'blue')
       return i !== P.who && b.held !== i && sees(p, o, 84, 1.05)
-        ? { on: 'hold', hold: 'comfort', label: 'Giữ để ôm ' + you + ' thật lâu' }
+        ? { on: 'hold', hold: 'comfort', label: 'Ôm ' + you + ' thật lâu' }
         : null;
     if (P.t === 'shy') return b.held === i ? { on: 'press', k: 'put', st: 'floor', label: 'Đứng yên cho bé quen dần' } : null;
     if (P.t === 'peek' || P.t === 'phone' || b.held >= 0 || b.at !== 'floor' || !nearBaby(S, p, i)) return null;
     if (P.t === 'tantrum')
-      return P.ready ? { on: 'hold', hold: 'embrace', label: 'Giữ để ôm con' } : { label: 'Ở cạnh con, đừng bấm gì' };
-    if (P.t === 'rule') return { on: 'hold', hold: 'rule', label: 'Cả hai cùng giữ' };
+      return P.ready ? { on: 'hold', hold: 'embrace', label: 'Ôm con' } : { label: 'Ở cạnh con, đừng bấm gì' };
+    if (P.t === 'rule') return { on: 'hold', hold: 'rule', label: 'Cùng nói một lời' };
     if (P.t === 'school') return { label: 'Đi cạnh con ra cửa' };
     if (P.t === 'listen')
       return P.talk ? { label: 'Con đang nói, hãy lắng nghe' } : { on: 'press', k: 'hear', label: 'Nhấn ngay: “Ba mẹ hiểu mà”' };
-    return P.ready ? { on: 'hold', hold: 'knock', label: 'Giữ để hỏi chuyện con' } : { label: 'Lùi ra, cho con chút riêng tư' };
+    return P.ready ? { on: 'hold', hold: 'knock', label: 'Hỏi chuyện con' } : { label: 'Lùi ra, cho con chút riêng tư' };
   }
   /* Lời hướng dẫn đổi theo diễn biến, hiện trên thẻ nhiệm vụ */
   function psyText(S) {
@@ -1831,9 +1831,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         : 'Một người ở cạnh bé, người kia đi thật xa rồi quay về';
     if (P.t === 'shy')
       how = b.held < 0 ? 'Nhà có khách. Một người bế bé lên' : N[b.held] + ' bế bé đứng yên, ' + N[1 - b.held] + ' đứng sát bên';
-    if (P.t === 'tantrum') how = P.ready ? 'Con dịu rồi. Giữ nút để ôm con' : 'Đứng cạnh con, bình tĩnh chờ. Đừng bấm gì cả';
+    if (P.t === 'tantrum') how = P.ready ? 'Con dịu rồi. Ôm con nhé' : 'Đứng cạnh con, bình tĩnh chờ. Đừng bấm gì cả';
     if (P.t === 'rule')
-      how = (n < BIG ? 'Bé đòi thêm một cây kẹo nữa.' : 'Con xin đi chơi qua đêm.') + ' Cả hai cùng giữ nút để nói một lời';
+      how = (n < BIG ? 'Bé đòi thêm một cây kẹo nữa.' : 'Con xin đi chơi qua đêm.') + ' Cả hai đứng cạnh, cùng nói một lời';
     if (P.t === 'school') how = 'Cả hai đi cạnh con, đưa con ra tới cửa';
     if (P.t === 'listen') {
       if (n > BIG) name = 'Áp lực thi cử';
@@ -1947,7 +1947,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return best;
   }
 
-  /* Nút hành động sẽ làm gì lúc này. on: 'press' | 'tap' | 'hold' ; hold: tên việc khi giữ */
+  /* Nút hành động sẽ làm gì lúc này. on: 'press' | 'tap' | 'hold' ; hold: tên việc làm lâu.
+     label: chữ của việc chính; work: chữ của việc làm lâu, khi chỗ đó vừa bế được vừa làm được */
   function context(S, i) {
     if (S.phase === 'mile') return mileContext(S, i);
     if (S.phase !== 'play') return { label: '' };
@@ -1969,7 +1970,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (k === 'walk') return { on: 'hold', k: 'mile', label: 'Gọi bé' };
     if (dist(S.pl[i], S.baby) >= MILE_NEAR) return { label: 'Lại gần bé' };
     return {
-      on: 'hold',
+      on: k === 'sync' ? 'hold' : 'press',
       k: 'mile',
       label: { sync: 'Tạo dáng', alt: 'Đến lượt là nhấn', beat: S.stage < BIG ? 'Hát' : 'Cổ vũ' }[k]
     };
@@ -1992,15 +1993,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (it === 'dirty') return { label: 'Đem vứt vào thùng rác' };
     if (!nb) return null;
     if (it === 'diaper') {
-      if (S.stage >= BIG)
-        return b.asleep ? { label: 'Bé đang ngủ' } : { on: 'hold', hold: 'change', label: 'Giữ để đưa quần áo' };
+      if (S.stage >= BIG) return b.asleep ? { label: 'Bé đang ngủ' } : { on: 'hold', hold: 'change', label: 'Đưa quần áo' };
       if (b.at !== 'change' || b.held >= 0) return { label: 'Đặt bé lên bàn thay tã' };
-      return { on: 'hold', hold: 'change', label: S.stage < 4 ? 'Giữ để thay tã' : 'Giữ để thay đồ' };
+      return { on: 'hold', hold: 'change', label: S.stage < 4 ? 'Thay tã' : 'Thay đồ' };
     }
-    if (it === 'med') return b.fever ? { on: 'hold', hold: 'med', label: 'Giữ để cho uống thuốc' } : { label: 'Bé không sốt' };
+    if (it === 'med') return b.fever ? { on: 'hold', hold: 'med', label: 'Cho uống thuốc' } : { label: 'Bé không sốt' };
     if (b.at === 'bath' && b.held < 0) return { label: 'Bế bé ra khỏi bồn đã' };
     if (b.asleep) return { label: 'Bé đang ngủ' };
-    return { on: 'hold', hold: JOB_OF[it], label: { food: 'Giữ để cho ăn', toy: 'Giữ để chơi', book: 'Giữ để đọc sách' }[it] };
+    return { on: 'hold', hold: JOB_OF[it], label: { food: 'Cho ăn', toy: 'Chơi cùng bé', book: 'Đọc sách' }[it] };
   }
   function stationContext(S, p, st, nb) {
     const it = p.item,
@@ -2019,7 +2019,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const book = it === 'toy' || (it !== 'book' && has(S, 'teach') && !has(S, 'play'));
       return { on: 'press', k: book ? 'book' : 'toy', label: book ? 'Lấy sách' : 'Lấy đồ chơi' };
     }
-    if (st === 'sofa') return { on: 'hold', k: 'rest', label: 'Giữ để nghỉ' };
+    if (st === 'sofa') return { on: 'hold', k: 'rest', label: 'Nghỉ' };
     return null;
   }
   function babyContext(S, p, nb) {
@@ -2028,16 +2028,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (S.stage >= BIG) {
       if (b.asleep) return { on: 'press', k: 'wake', label: 'Gọi bé dậy' };
       if (b.bed) return { label: 'Bé đang về giường' };
-      if (has(S, 'sleep')) return { on: 'hold', hold: 'rock', label: 'Giữ để nhắc bé đi ngủ' };
-      return { on: 'hold', hold: 'soothe', label: 'Giữ để trò chuyện' };
+      if (has(S, 'sleep')) return { on: 'hold', hold: 'rock', label: 'Nhắc bé đi ngủ' };
+      return { on: 'hold', hold: 'soothe', label: 'Trò chuyện' };
     }
-    if (b.at === 'bath') return { on: 'tap', k: 'pick', hold: 'bath', label: 'Giữ: tắm · Chạm: bế' };
-    if (b.at === 'crib' && !b.asleep) return { on: 'tap', k: 'pick', hold: 'rock', label: 'Giữ: ru · Chạm: bế' };
-    if (b.asleep) return { on: 'tap', k: 'pick', label: 'Chạm: bế bé dậy' };
-    return { on: 'tap', k: 'pick', hold: 'soothe', label: 'Chạm: bế · Giữ: vỗ về' };
+    if (b.at === 'bath') return { on: 'tap', k: 'pick', hold: 'bath', label: 'Bế bé', work: 'Tắm bé' };
+    if (b.at === 'crib' && !b.asleep) return { on: 'tap', k: 'pick', hold: 'rock', label: 'Bế bé', work: 'Ru bé' };
+    if (b.asleep) return { on: 'tap', k: 'pick', label: 'Bế bé dậy' };
+    return { on: 'tap', k: 'pick', hold: 'soothe', label: 'Bế bé', work: 'Vỗ về' };
   }
   const hugContext = (S, i) =>
-    S.hugCd <= 0 && sees(S.pl[i], S.pl[1 - i], 74, 0.9) ? { on: 'hold', hold: 'hug', label: 'Giữ để ôm nhau' } : null;
+    S.hugCd <= 0 && sees(S.pl[i], S.pl[1 - i], 74, 0.9) ? { on: 'hold', hold: 'hug', label: 'Ôm nhau' } : null;
 
   function getUp(S) {
     const b = S.baby;
@@ -2346,7 +2346,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       tapped[i] = p.lt !== null && t !== p.lt;
       p.ld = d;
       p.lt = t;
-      if (!inp[i].a) p.rl = false; // phải nhả nút sau mỗi việc mới giữ tiếp được
+      if (!inp[i].a || pressed[i]) p.rl = false; // làm xong một việc thì phải nhấn lại mới làm tiếp
     });
     return { pressed, tapped };
   }
@@ -6915,17 +6915,55 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* Mỗi thiết bị giữ hướng nhìn riêng (yaw, pitch). Phím đi tới/lùi/ngang được đổi sang hướng trong nhà theo yaw. */
   const mkDev = () => ({ x: 0, y: 0, f: 0, a: false, d: 0, t: 0, c: 0, keys: {}, sx: 0, sy: 0, at: 0, yaw: 0, pitch: -0.3 });
   const dev = [mkDev(), mkDev()];
+  /* Phím và nút chạm: chạm nhanh để lấy, giữ để làm việc */
   const down = v => {
-    if (v.a) return;
+    if (v.a && !v.job) return;
+    v.job = null;
     v.a = true;
     v.d++;
     v.at = performance.now();
   };
   const up = v => {
-    if (!v.a) return;
+    if (!v.a || v.job) return;
     v.a = false;
     if (performance.now() - v.at < 260) v.t++;
   };
+  /* Chuột: bấm một lần là xong, không phải giữ. Trái: lấy, bế, đặt. Phải: làm việc, rồi tự làm tiếp tới khi xong.
+     Chỗ nào chỉ có một việc thì nút nào cũng được. v.job là việc đang tự làm. */
+  function click(v, i, right) {
+    const c = promptOf(i),
+      name = c.on === 'hold' || (c.on === 'tap' && right) ? c.hold || (c.on === 'hold' && c.k) : '';
+    if (name && v.job?.name === name && working(i) === name) return; // đang làm rồi, bấm thêm không làm lại từ đầu
+    v.d++;
+    if (c.on === 'tap' && !name) v.t++;
+    v.a = !!name;
+    v.job = name ? { name, phase: S.phase, began: false, idle: 0 } : null;
+  }
+  const stopJob = v => {
+    if (v.job) v.a = false;
+    v.job = null;
+  };
+  /* Người i đang làm việc gì */
+  function working(i) {
+    if (S.phase !== 'mile') return S.pl[i].act;
+    const m = S.mile;
+    return (m.k === 'walk' ? m.turn !== 1 - i : m.hold?.[i]) ? 'mile' : '';
+  }
+  /* Dừng khi việc đã xong. Lỡ bước đi hay quay mặt thì chờ một giây, quay lại kịp là làm tiếp.
+     Khách phải đợi chủ phòng báo về mới biết việc đã bắt đầu, nên lúc đầu chờ lâu hơn. */
+  function tickJob(v, i, dt) {
+    const j = v.job;
+    if (!j) return;
+    if (S.phase !== j.phase) return stopJob(v);
+    if (working(i) === j.name) {
+      j.began = true;
+      j.idle = 0;
+      return;
+    }
+    j.idle += dt;
+    const done = j.began && (S.phase === 'mile' ? S.mile.turn === 1 - i : S.pl[i].rl);
+    if (done || j.idle > (j.began ? 1 : 3)) stopJob(v);
+  }
   const KEYS = {
     // tl, tr: xoay; sl, sr: bước ngang
     one: [
@@ -7034,6 +7072,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       v.keys = {};
       v.sx = v.sy = 0;
       v.a = false;
+      v.job = null;
     });
   addEventListener('blur', release);
   const isTouch = () => document.body.classList.contains('touch');
@@ -7053,7 +7092,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* Chuột có hai kiểu:
    - Khoá: bấm vào màn hình, con trỏ biến mất, di chuột là nhìn quanh.
    - Tự do: nơi trình duyệt không cho khoá. Di chuột vẫn nhìn quanh, đưa ra sát mép thì xoay tiếp.
-   Cả hai kiểu, chuột trái đều là nút làm việc và vẫn nhìn quanh được trong lúc giữ. */
+   Cả hai kiểu, nút trái và nút phải làm việc theo hàm click ở trên. */
   let locked = false,
     free = false,
     asking = 0,
@@ -7136,7 +7175,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     }
     expectUnlock = false;
-    up(dev[0]);
+    stopJob(dev[0]);
   });
   let moveAt = 0;
   document.addEventListener('mousemove', e => {
@@ -7166,13 +7205,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     mouse = null;
   });
   cv.addEventListener('mousedown', e => {
-    if (e.button || !wantMouse()) return;
+    if ((e.button !== 0 && e.button !== 2) || !wantMouse()) return;
     window.focus();
-    if (locked || free) down(dev[0]);
+    if (locked || free)
+      click(dev[0], mine()[0], e.button === 2 || e.ctrlKey); // máy Mac: Ctrl + bấm là chuột phải
     else lock();
-  });
-  addEventListener('mouseup', e => {
-    if (!e.button && !split() && !isTouch()) up(dev[0]);
   });
   const edge = (v, a) => {
     const d = Math.min(v, 1 - v);
@@ -7339,7 +7376,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     S.stage < Sim.BIG || !t ? t : t.replace(/(^|[^\p{L}])([Bb])é(?!\p{L})/gu, (m, a, b) => a + (b === 'B' ? 'Con' : 'con'));
   function promptOf(i) {
     const c = S.phase === 'mile' ? milePrompt(i) : Sim.context(S, i);
-    return c.label ? { ...c, label: say(c.label) } : c;
+    return c.label ? { ...c, label: say(c.label), work: say(c.work) } : c;
   }
   function milePrompt(i) {
     const c = Sim.context(S, i),
@@ -7348,11 +7385,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       theirs = m.turn === 1 - i;
     if (m.k === 'walk') {
       if (Sim.dist(S.pl[0], S.pl[1]) <= Sim.CALL_FAR) return { label: `Đứng xa ${o} ra` };
-      return theirs ? { label: `Đến lượt ${o} gọi bé` } : { on: 1, label: 'Giữ để gọi bé lại' };
+      return theirs ? { label: `Đến lượt ${o} gọi bé` } : { ...c, label: 'Gọi bé lại' };
     }
     if (!c.on) return c;
-    if (m.k === 'alt') return theirs ? { label: `Đợi ${o} nhấn` } : { on: 1, label: 'Nhấn ngay!' };
-    return { on: 1, label: m.k === 'sync' ? 'Cả hai cùng giữ' : 'Nhấn khi vòng tròn khép lại' };
+    if (m.k === 'alt') return theirs ? { label: `Đợi ${o} nhấn` } : { ...c, label: 'Nhấn ngay!' };
+    return { ...c, label: m.k === 'sync' ? 'Cùng tạo dáng' : 'Nhấn khi vòng tròn khép lại' };
   }
   let freeT = 0;
   function drawLayers(vs, dt) {
@@ -7376,10 +7413,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     txt(hintEl, h);
     hintEl.hidden = !h;
   }
+  /* Ghi kèm nút phải bấm: [chạm nhanh hoặc chuột trái, giữ hoặc chuột phải] */
+  function buttons(i) {
+    if (isTouch()) return ['Chạm', 'Giữ'];
+    if (!split() && (locked || free)) return ['Chuột trái', 'Chuột phải'];
+    const k = split() && i ? 'Enter' : 'Space';
+    return [k, 'Giữ ' + k];
+  }
+  function promptText(c, i) {
+    if (!c.label || !c.on) return c.label || '';
+    const job = split() ? null : dev[0].job;
+    if (job && job.name === (c.hold || c.k)) return doing(c.work || c.label, job.name, i);
+    const [tap, hold] = buttons(i),
+      tag = (b, t) => (isTouch() ? `${b}: ${t[0].toLowerCase()}${t.slice(1)}` : `[${b}] ${t}`);
+    if (c.on === 'hold') return tag(hold, c.label);
+    if (c.work) return tag(tap, c.label) + ' · ' + tag(hold, c.work);
+    return isTouch() ? c.label : tag(tap, c.label);
+  }
+  const DUO = new Set(['bath', 'rule', 'mile']); // việc phải hai người cùng làm
+  function doing(t, name, i) {
+    const wait = DUO.has(name) && S.mile?.k !== 'walk' && working(1 - i) !== name;
+    return `Đang ${t[0].toLowerCase()}${t.slice(1)}${wait ? ', đợi ' + S.names[1 - i] : ''}${name === 'rest' ? ', bước đi để dừng' : ''}`;
+  }
   function drawPrompt(l, i) {
-    const c = promptOf(i),
-      button = split() ? (i ? 'Enter' : 'Space') : locked || free ? 'Chuột' : 'Space';
-    txt(l.prompt, c.label ? (c.on && !isTouch() ? `[${button}] ` : '') + c.label : '');
+    const c = promptOf(i);
+    txt(l.prompt, promptText(c, i));
     l.prompt.className = 'prompt' + (c.on ? ' on' : '') + (c.label ? '' : ' none');
   }
   function drawProgress(l, i) {
@@ -7464,7 +7522,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else drawMissions();
     mine().forEach((i, n) => {
       const b = $('pads').children[n]?.lastChild;
-      if (b) txt(b, promptOf(i).label || 'Nút');
+      if (b) txt(b, promptText(promptOf(i), i) || 'Nút');
     });
     drawTip();
     $('warn').hidden = !(S.baby.alone > 0.4);
@@ -7508,10 +7566,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const [name, how] = missionText(m, ps);
       return `<div class="mi" data-i="${m.id}"><img alt="" src="${Art.icon(m.t, S.stage)}"><strong>${esc(say(name))}</strong><small>${esc(say(how))}</small>${isPsy(m) ? '<u><i></i></u>' : ''}<b></b></div>`;
     });
-    setHTML(
-      box,
-      cards.join('') || `<p class="tip">${say('Bé đang ổn.')} Hai người đứng cạnh nhau và giữ nút để ôm, hoặc nghỉ ở sofa.</p>`
-    );
+    setHTML(box, cards.join('') || `<p class="tip">${say('Bé đang ổn.')} Hai người đứng cạnh nhau để ôm, hoặc nghỉ ở sofa.</p>`);
     list.forEach((m, n) => {
       const e = box.children[n],
         q = e.querySelector('u i');
@@ -7522,7 +7577,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   /* Con từ 10 tuổi: cùng nhiệm vụ nhưng việc phải làm đã khác */
   const BIG_TEXT = {
-    sleep: ['Nhắc con đi ngủ', 'Lại gần con, giữ nút để nhắc'],
+    sleep: ['Nhắc con đi ngủ', 'Lại gần con rồi nhắc'],
     play: ['Chơi cùng con', 'Lấy đồ chơi ở kệ, đem tới cho con'],
     teach: ['Học bài cùng con', 'Lấy sách ở kệ, ngồi học với con'],
     tidy: ['Dọn phòng', 'Nhặt hết đồ rơi trên sàn'],
@@ -8185,9 +8240,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   $('helpList').innerHTML = [
     ['hp', 'Giữ thanh sức khỏe của bé. Về 0 là bé không qua khỏi; với con từ 10 tuổi, đó là lúc con khép lòng lại.'],
     ['no', 'Bốn thanh nhu cầu: no, ngủ, sạch, vui. Xuống thấp sẽ thành nhiệm vụ có giờ. Lỡ giờ thì mất sức khỏe.'],
-    ['feed', 'Nhìn vào món đồ hoặc bé rồi chạm nút để lấy, để bế. Giữ nút để cho ăn, thay tã, ru ngủ. Mũi tên chỉ chỗ cần tới.'],
-    ['bath', 'Tắm cho bé cần cả hai cùng giữ nút. Tắm xong nhớ bế bé ra ngay.'],
-    ['sleep', 'Hai người cũng mệt. Nghỉ ở sofa hoặc đứng cạnh nhau, giữ nút để ôm.'],
+    [
+      'feed',
+      'Nhìn vào món đồ hoặc bé. Chuột trái để lấy, để bế. Chuột phải để cho ăn, thay tã, ru ngủ: bấm một lần là tự làm tới khi xong. Dùng phím hay màn hình chạm thì chạm nhanh để lấy, giữ để làm.'
+    ],
+    ['bath', 'Tắm cho bé cần cả hai cùng làm. Tắm xong nhớ bế bé ra ngay.'],
+    ['sleep', 'Hai người cũng mệt. Nghỉ ở sofa hoặc đứng cạnh nhau để ôm.'],
     [
       'rule',
       'Thẻ viền tím là thử thách tâm lý của từng tuổi, mỗi loại một cách chơi. Đọc dòng chữ nhỏ trên thẻ, nó đổi theo tình huống.'
@@ -8270,6 +8328,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (dt) fps += (1 / dt - fps) * 0.03;
     if (mode === 'title') return stepTitle(dt);
     steer(dt);
+    tickJob(dev[0], mine()[0], dt);
     if (mode === 'guest') stepGuest(now, dt);
     else stepGame(now, dt);
   }
